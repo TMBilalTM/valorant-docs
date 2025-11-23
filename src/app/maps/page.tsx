@@ -1,6 +1,8 @@
 import { getMaps } from "@/lib/api";
-import Image from "next/image";
 import { dictionary } from "@/lib/dictionary";
+import { RetroGrid } from "@/components/ui/retro-grid";
+import { Spotlight } from "@/components/ui/spotlight";
+import { FeaturedMapShowcase, MapRail } from "@/components/map-showcase";
 
 export default async function MapsPage({
   searchParams,
@@ -11,28 +13,40 @@ export default async function MapsPage({
   const t = dictionary[langParam];
   const apiLang = langParam === "en" ? "en-US" : "tr-TR";
   const maps = await getMaps(apiLang);
+  const featuredMaps = maps.slice(0, 3);
+  const remainingMaps = maps.slice(3);
+
+  const heroCopy = {
+    en: "Navigate the atlas with cinematic flyovers, geo readouts, and mission-ready intel.",
+    tr: "Sinematik ön izlemeler ve operasyonel istihbaratla Valorant atlasını keşfet.",
+  };
 
   return (
-    <div className="min-h-screen bg-black py-20 px-4">
-      <h1 className="text-4xl font-bold text-center text-white mb-10">{t.maps}</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-        {maps.map((map) => (
-          <div key={map.uuid} className="relative group overflow-hidden rounded-xl aspect-video border border-white/10">
-            <Image
-              src={map.splash}
-              alt={map.displayName}
-              fill
-              className="object-cover transition-transform duration-500 group-hover:scale-110"
-            />
-            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-              <h2 className="text-2xl font-bold text-white">{map.displayName}</h2>
-            </div>
-            <div className="absolute bottom-4 left-4 bg-black/60 px-3 py-1 rounded text-white text-sm font-semibold">
-                {map.coordinates}
-            </div>
-          </div>
-        ))}
+    <div className="relative min-h-screen overflow-hidden bg-[#010103] py-24 px-4 text-white">
+      <RetroGrid opacity="0.02" />
+      <Spotlight className="-top-20 right-10" size={520} intensity={0.35} color="56, 189, 248" />
+      <Spotlight className="bottom-10 left-10" size={420} intensity={0.25} color="239, 68, 68" />
+
+      <div className="relative z-10 mx-auto mb-16 max-w-5xl text-center">
+        <p className="text-sm uppercase tracking-[0.5em] text-neutral-400">VALORANT // {t.maps.toUpperCase()}</p>
+        <h1 className="mt-6 text-5xl font-black md:text-6xl">{t.showcase}</h1>
+        <p className="mt-4 text-neutral-300">{heroCopy[langParam]}</p>
+        <div className="mt-8 grid gap-4 text-xs uppercase tracking-[0.4em] text-neutral-400 sm:grid-cols-3">
+          <span className="rounded-full border border-white/10 px-4 py-2">{maps.length} Maps</span>
+          <span className="rounded-full border border-white/10 px-4 py-2">Geo Sync</span>
+          <span className="rounded-full border border-white/10 px-4 py-2">Rotation Ready</span>
+        </div>
       </div>
+
+      <section className="relative z-10 mx-auto max-w-6xl">
+        <FeaturedMapShowcase maps={featuredMaps} />
+      </section>
+
+      {remainingMaps.length > 0 && (
+        <section className="relative z-10 mx-auto mt-20 max-w-6xl">
+          <MapRail maps={remainingMaps} />
+        </section>
+      )}
     </div>
   );
 }

@@ -23,7 +23,7 @@ export default async function WeaponDetailsPage({
           &larr; {t.weapons}
         </Link>
         
-        <WeaponDetailClient weapon={weapon} t={t} contentTiers={contentTiers} />
+        <WeaponDetailClient weapon={weapon} t={t} contentTiers={contentTiers} lang={langParam} />
       </div>
     </div>
   );
